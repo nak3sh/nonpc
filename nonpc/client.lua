@@ -14,7 +14,6 @@ local scenarios = {
     'WORLD_VEHICLE_BOAT_IDLE',
     'WORLD_VEHICLE_BOAT_IDLE_ALAMO',
     'WORLD_VEHICLE_BOAT_IDLE_MARQUIS',
-    'WORLD_VEHICLE_BOAT_IDLE_MARQUIS',
     'WORLD_VEHICLE_BROKEN_DOWN',
     'WORLD_VEHICLE_BUSINESSMEN',
     'WORLD_VEHICLE_HELI_LIFEGUARD',
@@ -52,10 +51,18 @@ local scenarios = {
     'WORLD_VEHICLE_DISTANT_EMPTY_GROUND'
   }
   
-  for i, v in ipairs(scenarios) do
-    SetScenarioTypeEnabled(v, false)
+  for _, scenario in ipairs(scenarios) do
+    SetScenarioTypeEnabled(scenario, false)
   end
   
+  local function suppressAmbientTraffic()
+    SetParkedVehicleDensityMultiplierThisFrame(0.0)
+    SetVehicleDensityMultiplierThisFrame(0.0)
+    SetRandomVehicleDensityMultiplierThisFrame(0.0)
+    SetPedDensityMultiplierThisFrame(0.0)
+    SetScenarioPedDensityMultiplierThisFrame(0.0, 0.0)
+  end
+
   Citizen.CreateThread(function()
     while true do
       Citizen.Wait(0)
@@ -64,13 +71,13 @@ local scenarios = {
       StartAudioScene('CHARACTER_CHANGE_IN_SKY_SCENE')
   
       -- Turn off traffic and people
-      NoTraffic()
-      PedDensity()
+      suppressAmbientTraffic()
   
       -- Turns off the wanted level
-      if GetPlayerWantedLevel(PlayerId()) > 0 then
-        SetPlayerWantedLevel(PlayerId(), 0, false)
-        SetPlayerWantedLevelNow(PlayerId(), false)
+      local player = PlayerId()
+      if GetPlayerWantedLevel(player) > 0 then
+        SetPlayerWantedLevel(player, 0, false)
+        SetPlayerWantedLevelNow(player, false)
       end
   
       -- Shut down the police, shut down ambulances
@@ -81,16 +88,6 @@ local scenarios = {
     end
   end)
   
-  function NoTraffic()
-    SetParkedVehicleDensityMultiplierThisFrame(0.0)
-    SetVehicleDensityMultiplierThisFrame(0.0)
-    SetRandomVehicleDensityMultiplierThisFrame(0.0)
-  end
-  
-  function PedDensity()
-    SetPedDensityMultiplierThisFrame(0.0)
-    SetScenarioPedDensityMultiplierThisFrame(0.0, 0.0)
-  end
 
 
 Citizen.CreateThread(function() 
